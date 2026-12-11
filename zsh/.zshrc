@@ -140,3 +140,9 @@ command -v pyenv >/dev/null && eval "$(pyenv init - zsh)"
 # Local secrets (API keys etc.) — kept out of this tracked repo, see ~/.zshrc.local
 [ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
 alias orange-canvas=~/orange-venv/bin/orange-canvas
+
+# Автозапуск tmux в каждом новом терминале
+if command -v tmux >/dev/null && [[ -o interactive ]] && [[ -z "$TMUX" ]] && [[ "$TERM_PROGRAM" != "vscode" ]]; then
+  exec tmux new-session -A -s main   # одна общая сессия "main"
+  # exec tmux                        # новая сессия в каждом окне
+fi

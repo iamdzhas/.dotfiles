@@ -6,7 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - `install.sh` symlinks `zsh/.zshrc` → `~/.zshrc`, `tmux/.tmux.conf` → `~/.tmux.conf` and `nvim/` → `~/.config/nvim`. Edits here are live on this machine immediately; a broken `.zshrc` breaks every new terminal, because `.zshrc` ends by `exec`-ing into tmux.
 - Targets: this Ubuntu GNOME desktop and Debian/Ubuntu servers set up with `install.sh`. Configs must work on both (e.g. guard desktop-only tools with `command -v`/`[ -f ]` checks, as the existing `.zshrc` does).
-- Secrets and machine-specific settings go in `~/.zshrc.local` (sourced from `.zshrc`, untracked). Never put API keys or tokens in tracked files.
+- The repo is public: everything in tracked files and commit messages is public, and stays in git history even after removal. Keep out API keys, tokens, passwords, server IPs and hostnames, email addresses, client and project names. Put them in `~/.zshrc.local` (sourced from `.zshrc`, untracked).
+- A pre-commit hook (`.git/hooks/pre-commit`) runs gitleaks on staged changes. If it blocks a commit, remove the secret from the change; never bypass it with `--no-verify`.
 - `dot_gitignore` is an inactive leftover; the repo has no working `.gitignore`.
 
 ## install.sh

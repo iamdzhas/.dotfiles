@@ -16,10 +16,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Runs as root (no sudo) or as a regular user with sudo: use `$SUDO`, never bare `sudo`.
 - When a config starts relying on a new tool or plugin, add its install step to `install.sh`.
 
+## Vim-style keys and the Russian layout
+
+- `keys/keys.conf` is the single place for shared key settings: the insert-mode escape alias (`jj`), the Latin↔Cyrillic key table and the programs tmux translates keys for. zsh (`.zshrc`), Neovim (`nvim/lua/config/keys_conf.lua`) and tmux (`keys/tmux-ru.sh`) read it; never duplicate its values in those configs.
+- Cyrillic twins are generated: write bindings with Latin keys only, never add Cyrillic bindings by hand. tmux gets twins from `keys/tmux-ru.sh`, which must stay the last line of `.tmux.conf`; zsh vi mode and Neovim (`langmap`) build theirs at startup.
+- In Neovim, insert-mode mappings never fire on characters listed in `langmap`, so the Russian escape alias is an `InsertCharPre` autocmd in `keymaps.lua`.
+
 ## tmux
 
-- Prefix is `Alt+Space` (`M-Space`). Requires tmux 3.2+.
-- Every prefix binding on a Latin key has a twin on the Cyrillic key in the same physical position (`c`→`с`, `r`→`к`, `h`→`р`, …). Add the twin whenever you add or change a binding.
+- Prefix is `Alt+Space` (`M-Space`). Requires tmux 3.2+; `confirm-before -y` (Enter confirms) needs 3.4 and sits behind `%if`.
 
 ## Neovim
 

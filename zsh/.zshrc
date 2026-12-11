@@ -106,10 +106,51 @@ source $ZSH/oh-my-zsh.sh
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 command -v starship >/dev/null && eval "$(starship init zsh)"
 bindkey -v
-# Wait 0.2 s after Esc (default 0.4 s); still long enough for the jj binding below
+# Wait 0.2 s after Esc (default 0.4 s); still long enough for ESCAPE_ALIAS below
 KEYTIMEOUT=20
 bindkey '^R' history-incremental-search-backward
-bindkey -M viins 'jj' vi-cmd-mode
+
+# Vim-style key settings shared with Neovim and tmux: keys/keys.conf.
+# Sets the insert-mode escape alias and gives every Latin key in the vi command,
+# operator and visual keymaps a twin on the Cyrillic key in the same position.
+() {
+  local conf=${${(%):-%x}:A:h:h}/keys/keys.conf line seq widget km
+  [[ -r $conf ]] || return
+  local -A k
+  while IFS= read -r line; do
+    [[ $line == [A-Z]*=* ]] && k[${line%%=*}]=${line#*=}
+  done <$conf
+  local -a lat cyr
+  lat=(${(s::)k[LATIN]}) cyr=(${(s::)k[CYRILLIC]})
+  if (( $#lat != $#cyr )); then
+    print -u2 "keys.conf: LATIN and CYRILLIC differ in length, Cyrillic twins skipped"
+    return
+  fi
+
+  # REPLY = $1 typed on the Russian layout; fails if a character has no twin.
+  to_ru() {
+    local c i
+    REPLY=
+    for c in ${(s::)1}; do
+      i=${lat[(ie)$c]}
+      (( i <= $#lat )) || return 1
+      REPLY+=$cyr[i]
+    done
+  }
+
+  if [[ -n $k[ESCAPE_ALIAS] ]]; then
+    bindkey -M viins -- $k[ESCAPE_ALIAS] vi-cmd-mode
+    [[ $k[ESCAPE_ALIAS_RU] == yes ]] && to_ru $k[ESCAPE_ALIAS] && bindkey -M viins -- $REPLY vi-cmd-mode
+  fi
+
+  for km in vicmd viopp visual; do
+    bindkey -M $km | while read -r seq widget; do
+      [[ $widget == \"* || $widget == undefined-key ]] && continue
+      to_ru ${(Q)seq} && bindkey -M $km -- $REPLY $widget
+    done
+  done
+  unfunction to_ru
+}
 
 
 # Курсор меняет форму: блок в normal, черта в insert
